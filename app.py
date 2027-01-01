@@ -227,7 +227,7 @@ class App(ctk.CTk):
         else:
             ctk.CTkLabel(brand, text="▶", width=40, height=40, corner_radius=10, fg_color=ui.ACCENT,
                          text_color="#ffffff", font=ui.font(18, "bold")).pack(side="left")
-        ui.label(brand, "Stream\nTimestamper", 16, "bold").pack(side="left", padx=12)
+        ui.label(brand, ui.APP_NAME, 16, "bold").pack(side="left", padx=12)
 
         for i, (key, icon, text) in enumerate(NAV):
             b = ctk.CTkButton(sb, text=f"  {icon}    {text}", anchor="w", height=46, corner_radius=10,
