@@ -77,7 +77,10 @@ jobs:
         shell: pwsh
         run: |
           pip install pip-audit
-          pip-audit -r build-versions.txt --strict
+          # CVE-2026-137940 (Pillow ImageMath divide/modulo crash, no fixed Pillow on PyPI yet): the app never uses
+          # ImageMath and only opens its own bundled icon, so it can't be triggered here. Remove this exception once
+          # Pillow 13.1.0 is out (requirements.txt then picks it up).
+          pip-audit -r build-versions.txt --strict --ignore-vuln CVE-2026-137940
 
       - name: Add the repo name (for the in-app update notice)
         shell: pwsh
