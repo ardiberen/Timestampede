@@ -27,15 +27,15 @@ Only download from this repository's Releases page, and never turn off your anti
 
 - The zip is built by GitHub's servers from the public code, not on my computer, and only after the automated tests, a security check of the libraries and a test launch of the built app all pass.
 - GitHub records that it built the file from this code (a "build attestation").
-- Each release lists SHA-256 checksums for the zip and for `StreamTimestamper.exe`, and `build-versions.txt` with the exact library versions inside.
+- Each release lists SHA-256 checksums for the zip and for `Timestampede.exe`, and `build-versions.txt` with the exact library versions inside.
 - YouTube changes things every few weeks and yt-dlp (the part that talks to YouTube) follows within days. Once a day GitHub checks for a newer yt-dlp, and when one has been out for at least a day it builds and publishes a new version, with all the same checks.
 
 ## Check it yourself (pick any)
 
-1. **Checksum:** in PowerShell, run `Get-FileHash .\StreamTimestamper-vX.Y.Z-windows.zip` and compare it with the `.sha256` file on the release page. They must match.
+1. **Checksum:** in PowerShell, run `Get-FileHash .\Timestampede-vX.Y.Z-windows.zip` and compare it with the `.sha256` file on the release page. They must match.
 2. **VirusTotal without uploading:** paste the exe's checksum from the `-exe.sha256` file into the search box on virustotal.com.
-3. **Build attestation:** `gh attestation verify <the zip> -R ardiberen/YT-Stream-Timestamper` (needs the free GitHub CLI).
-4. **Version info:** right-click `StreamTimestamper.exe` → Properties → Details.
+3. **Build attestation:** `gh attestation verify <the zip> -R ardiberen/Timestampede` (needs the free GitHub CLI).
+4. **Version info:** right-click `Timestampede.exe` → Properties → Details.
 5. **Network:** open Windows Resource Monitor → Network while it runs to see everything it connects to.
 6. **Read or build the code:** `core.py` is the engine and has no window code. See [DEVELOPERS.md](DEVELOPERS.md) to build it yourself.
 

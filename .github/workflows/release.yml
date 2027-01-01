@@ -109,18 +109,18 @@ jobs:
         run: |
           python assets/make_version_info.py
           $deno = (Get-Command deno).Source
-          pyinstaller --noconfirm --clean --windowed --onedir --name StreamTimestamper `
+          pyinstaller --noconfirm --clean --windowed --onedir --name Timestampede `
             --icon assets\icon.ico --version-file version_info.txt --add-data "assets;assets" `
             --collect-all customtkinter --collect-all yt_dlp --collect-all yt_dlp_ejs `
             --collect-all google.genai --collect-all certifi --collect-data tzdata `
             --collect-all faster_whisper --collect-all ctranslate2 --collect-all onnxruntime --collect-all av `
             --add-binary "$deno;." app.py
-          if (-not (Test-Path dist\StreamTimestamper\StreamTimestamper.exe)) { throw "Build failed: no exe produced" }
+          if (-not (Test-Path dist\Timestampede\Timestampede.exe)) { throw "Build failed: no exe produced" }
 
       - name: Self-test the built app (no window, no network)
         shell: pwsh
         run: |
-          $p = Start-Process dist\StreamTimestamper\StreamTimestamper.exe -ArgumentList "--selftest", "$PWD\selftest.txt" -Wait -PassThru
+          $p = Start-Process dist\Timestampede\Timestampede.exe -ArgumentList "--selftest", "$PWD\selftest.txt" -Wait -PassThru
           Get-Content selftest.txt
           if ($p.ExitCode -ne 0) { throw "The built app failed its self-test (see above)" }
 
@@ -133,7 +133,7 @@ jobs:
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f  # v6
         with:
           name: unsigned-exe
-          path: dist/StreamTimestamper/StreamTimestamper.exe
+          path: dist/Timestampede/Timestampede.exe
           if-no-files-found: error
 
       - name: Sign the exe (SignPath, waits for approval)
@@ -142,7 +142,7 @@ jobs:
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'YT-Stream-Timestamper' }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'Timestampede' }}
           signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
           artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG || 'initial' }}
           github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
@@ -154,24 +154,24 @@ jobs:
         if: steps.unsigned.outcome == 'success'
         shell: pwsh
         run: |
-          Copy-Item signed\StreamTimestamper.exe dist\StreamTimestamper\StreamTimestamper.exe -Force
-          $sig = Get-AuthenticodeSignature dist\StreamTimestamper\StreamTimestamper.exe
+          Copy-Item signed\Timestampede.exe dist\Timestampede\Timestampede.exe -Force
+          $sig = Get-AuthenticodeSignature dist\Timestampede\Timestampede.exe
           "Signature: $($sig.Status), $($sig.SignerCertificate.Subject)" | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
           if ($sig.Status -ne "Valid") { throw "The signed exe's signature isn't valid: $($sig.StatusMessage)" }
-          $p = Start-Process dist\StreamTimestamper\StreamTimestamper.exe -ArgumentList "--selftest", "$PWD\selftest2.txt" -Wait -PassThru
+          $p = Start-Process dist\Timestampede\Timestampede.exe -ArgumentList "--selftest", "$PWD\selftest2.txt" -Wait -PassThru
           if ($p.ExitCode -ne 0) { Get-Content selftest2.txt; throw "The signed exe failed its self-test" }
 
       - name: Zip and checksum
         shell: pwsh
         run: |
-          $zip = "StreamTimestamper-v$env:VERSION-windows.zip"
-          Compress-Archive -Path dist\StreamTimestamper -DestinationPath $zip
+          $zip = "Timestampede-v$env:VERSION-windows.zip"
+          Compress-Archive -Path dist\Timestampede -DestinationPath $zip
           $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
           "$hash  $zip" | Out-File -Encoding ascii "$zip.sha256"
-          # hash of the exe itself, for people who scan StreamTimestamper.exe (e.g. on VirusTotal) after unzipping
-          $exe = "StreamTimestamper-v$env:VERSION-exe.sha256"
-          $exeHash = (Get-FileHash dist\StreamTimestamper\StreamTimestamper.exe -Algorithm SHA256).Hash.ToLower()
-          "$exeHash  StreamTimestamper.exe" | Out-File -Encoding ascii $exe
+          # hash of the exe itself, for people who scan Timestampede.exe (e.g. on VirusTotal) after unzipping
+          $exe = "Timestampede-v$env:VERSION-exe.sha256"
+          $exeHash = (Get-FileHash dist\Timestampede\Timestampede.exe -Algorithm SHA256).Hash.ToLower()
+          "$exeHash  Timestampede.exe" | Out-File -Encoding ascii $exe
           "EXE_SHA=$exe" | Out-File -Append -Encoding ascii $env:GITHUB_ENV
           "exe SHA-256: $exeHash" | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
           "ZIP=$zip" | Out-File -Append -Encoding ascii $env:GITHUB_ENV

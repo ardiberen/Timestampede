@@ -24,7 +24,7 @@ winget install DenoLand.Deno
 build.bat
 ```
 
-Install Deno once; `build.bat` bundles `deno.exe` into the app. The output is `dist\StreamTimestamper\StreamTimestamper.exe`; zip that whole folder to share it. The `build\` folder is PyInstaller scratch space.
+Install Deno once; `build.bat` bundles `deno.exe` into the app. The output is `dist\Timestampede\Timestampede.exe`; zip that whole folder to share it. The `build\` folder is PyInstaller scratch space.
 
 To change the icon, run `python assets\make_icon.py your-image.png`.
 
@@ -41,20 +41,20 @@ Release builds can be signed through [SignPath Foundation](https://signpath.org)
 The policy is in [CODE-SIGNING.md](CODE-SIGNING.md). The signing steps in `release.yml` stay off until this is set up:
 
 1. Once the project is approved, sign in at [app.signpath.io](https://app.signpath.io) with two-factor login on.
-2. In the SignPath project (slug `YT-Stream-Timestamper`), set the artifact configuration (slug `initial`) to:
+2. In the SignPath project (slug `Timestampede`), set the artifact configuration (slug `initial`) to:
 
    ```xml
    <?xml version="1.0" encoding="utf-8"?>
    <artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
      <zip-file>
-       <pe-file path="StreamTimestamper.exe">
+       <pe-file path="Timestampede.exe">
          <authenticode-sign />
        </pe-file>
      </zip-file>
    </artifact-configuration>
    ```
 
-   GitHub wraps the uploaded `StreamTimestamper.exe` in a zip, which is why the outer `zip-file` is there.
+   GitHub wraps the uploaded `Timestampede.exe` in a zip, which is why the outer `zip-file` is there.
 3. Link the project to GitHub as a trusted build system, and use a signing policy (slug `release-signing`) that
    needs manual approval.
 4. In GitHub: Settings → Secrets and variables → Actions:

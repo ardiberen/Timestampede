@@ -17,10 +17,10 @@ sys.path.insert(0, ROOT)
 
 from version import APP_VERSION  # noqa: E402
 
-PRODUCT = "Stream Timestamper"
-DESCRIPTION = "Stream Timestamper - makes YouTube timestamp lists from stream captions (open source)"
-COMPANY = "Stream Timestamper contributors (open source)"
-COPYRIGHT = "MIT License. Source: github.com/ardiberen/YT-Stream-Timestamper"
+PRODUCT = "Timestampede"
+DESCRIPTION = "Timestampede - makes YouTube timestamp lists from stream captions (open source)"
+COMPANY = "Timestampede contributors (open source)"
+COPYRIGHT = "MIT License. Source: github.com/ardiberen/Timestampede"
 
 
 def version_tuple(version: str) -> tuple[int, int, int, int]:
@@ -36,9 +36,9 @@ def build_text(version: str = APP_VERSION) -> str:
         ("CompanyName", COMPANY),
         ("FileDescription", DESCRIPTION),
         ("FileVersion", shown),
-        ("InternalName", "StreamTimestamper"),
+        ("InternalName", "Timestampede"),
         ("LegalCopyright", COPYRIGHT),
-        ("OriginalFilename", "StreamTimestamper.exe"),
+        ("OriginalFilename", "Timestampede.exe"),
         ("ProductName", PRODUCT),
         ("ProductVersion", shown),
     ]

@@ -1226,8 +1226,8 @@ class VersionInfoTests(unittest.TestCase):
         ffi = eval(mvi.build_text("1.2.3"), {"__builtins__": {}}, env).kw["ffi"]
         self.assertEqual(ffi.kw["filevers"], (1, 2, 3, 0))
         self.assertEqual(seen["FileVersion"], "1.2.3.0")
-        self.assertEqual(seen["ProductName"], "Stream Timestamper")
-        self.assertEqual(seen["OriginalFilename"], "StreamTimestamper.exe")
+        self.assertEqual(seen["ProductName"], "Timestampede")
+        self.assertEqual(seen["OriginalFilename"], "Timestampede.exe")
 
     def test_version_tuple(self):
         mvi = self._load()

@@ -12,7 +12,7 @@ import customtkinter as ctk
 
 from version import APP_VERSION
 
-APP_NAME = "Stream Timestamper"
+APP_NAME = "Timestampede"
 VERSION = APP_VERSION
 MODELS = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite",
           "gemini-3.1-flash-lite", "gemini-4-argon"]
@@ -675,7 +675,7 @@ def set_app_id() -> None:
         try:
             import ctypes
 
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("StreamTimestamper.App")
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Timestampede.App")
         except Exception:  # noqa: BLE001
             pass
 

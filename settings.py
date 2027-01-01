@@ -1,4 +1,4 @@
-"""Persistent settings for Stream Timestamper (JSON file in the user's app-data folder)."""
+"""Persistent settings for Timestampede (JSON file in the user's app-data folder)."""
 from __future__ import annotations
 
 import base64
@@ -8,6 +8,8 @@ import os
 import sys
 from pathlib import Path
 
+# The app was called Stream Timestamper before 0.13.0. The folder keeps that name so everyone's settings,
+# presets and logs carry over.
 APP_DIR_NAME = "StreamTimestamper"
 
 # Windows "known folder" IDs (these follow OneDrive / drive redirection, unlike Path.home() / "Documents")
