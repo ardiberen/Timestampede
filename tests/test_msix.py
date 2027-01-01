@@ -85,6 +85,27 @@ class LayoutTests(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in (d / "pri" / "Assets").iterdir()),
                              sorted(p.name for p in (d / "layout" / "Assets").iterdir()))
 
+    def test_small_logos_use_the_simpler_drawing(self):
+        try:
+            from PIL import Image, ImageChops
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        with tempfile.TemporaryDirectory() as d:
+            mm.make_logos(Path(d))
+            tile = Image.open(Path(d) / "Square44x44Logo.targetsize-24_altform-unplated.png").convert("RGBA")
+            small = Image.open(mm.ICON_SMALL).convert("RGBA").resize((24, 24), Image.LANCZOS)
+            self.assertIsNone(ImageChops.difference(tile, small).getbbox())
+
+    def test_icon_files_and_ico_sizes(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        self.assertEqual(Image.open(ROOT / "assets" / "icon.png").size, (512, 512))
+        self.assertEqual(Image.open(ROOT / "assets" / "icon-small.png").size, (256, 256))
+        ico = Image.open(ROOT / "assets" / "icon.ico")
+        self.assertEqual(sorted(ico.info["sizes"]), [(s, s) for s in (16, 20, 24, 32, 40, 48, 64, 128, 256)])
+
     def test_refuses_without_the_exe(self):
         with tempfile.TemporaryDirectory() as d, self.assertRaises(SystemExit):
             mm.build(Path(d), Path(d) / "layout", Path(d) / "pri", "1.13.0.0", mm.IDENTITY_NAME, mm.IDENTITY_PUBLISHER, mm.PUBLISHER_DISPLAY_NAME)
