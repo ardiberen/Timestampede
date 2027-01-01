@@ -57,6 +57,9 @@ unpacked package and gives it the same package identity and folder redirection a
    Remove-Item "$env:USERPROFILE\TimestampedeMsixTest\AppxBlockMap.xml", "$env:USERPROFILE\TimestampedeMsixTest\[[]Content_Types[]].xml" -ErrorAction SilentlyContinue
    Add-AppxPackage -Register "$env:USERPROFILE\TimestampedeMsixTest\AppxManifest.xml"
    ```
+   If Windows Security's **Controlled folder access** is on, it blocks the new exe from saving in Documents the
+   first time: open Windows Security → **Protection history**, pick the "Protected folder access blocked" entry
+   for Timestampede.exe and click **Allow on device**. (The zip copy needs the same once; it's a different exe.)
 3. Start **Timestampede** from the Start menu (not from that folder; it needs to start as a package), then check:
    - [ ] The Start menu and taskbar show the app's icon, and the running window sits on that same taskbar icon.
    - [ ] **Settings:** no "Updates" row; "Version … (updates come from the Microsoft Store)"; **Help & report a
