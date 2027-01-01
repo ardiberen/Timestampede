@@ -34,6 +34,7 @@ To change the icon, run `python assets\make_icon.py your-image.png`.
 - Raise `APP_VERSION` in `version.py` for each version you hand out.
 - New yt-dlp versions are released automatically by `.github/workflows/ytdlp-watch.yml`. It raises the last number of the version itself, or releases the version already on `main` if that one isn't released yet.
 - For a version with changes made by hand, put its release notes in `.github/release-notes/v<version>.md`; the automatic release uses them.
+- Every build also makes an unsigned Microsoft Store package (MSIX) as the run's `microsoft-store-package` artifact. The GitHub zip release doesn't change. See [MICROSOFT-STORE.md](MICROSOFT-STORE.md).
 
 ## Code signing
 

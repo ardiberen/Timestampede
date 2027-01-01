@@ -22,6 +22,7 @@ import customtkinter as ctk  # noqa: E402
 import core  # noqa: E402
 import prompt_builder as pb  # noqa: E402
 import runlog  # noqa: E402
+import appx  # noqa: E402
 import settings as store  # noqa: E402
 import ui_common as ui  # noqa: E402
 import updates  # noqa: E402
@@ -999,6 +1000,9 @@ class App(ctk.CTk):
         self.btn_clips = ui.button(vb, "Save clip list (.csv)", self.save_clip_list, kind="secondary",
                                    state="disabled")
         self.btn_clips.pack(side="left", padx=10)
+        # Microsoft Store policy 11.16: a way to report AI-made content that's wrong, offensive or harmful
+        self.btn_report = ui.button(vb, "Report this result", self.report_result, kind="ghost", state="disabled")
+        self.btn_report.pack(side="left")
         self._result_bar = vb
         pb_ = ctk.CTkFrame(vo, fg_color="transparent")
         pb_.grid(row=1, column=0, sticky="ew", padx=20)
@@ -1196,7 +1200,7 @@ class App(ctk.CTk):
         ui.button(af, "Open settings folder", lambda: ui.open_path(str(store.app_dir())),
                   kind="secondary").pack(side="left", padx=10)
         r = srow(i, r, "Setup", af)
-        if updates.repo_ok(GITHUB_REPO):
+        if updates.checks_enabled(GITHUB_REPO):
             uf = ctk.CTkFrame(i, fg_color="transparent")
             ctk.CTkCheckBox(uf, text="Tell me when a new version is out", variable=self.v_check_updates,
                             font=ui.font(13)).pack(side="left")
@@ -1204,8 +1208,10 @@ class App(ctk.CTk):
                       width=110).pack(side="left", padx=12)
             r = srow(i, r, "Updates", uf, "Checks GitHub once a day for a newer version and shows a link. It never "
                                            "downloads or installs anything by itself.")
+        if updates.repo_ok(GITHUB_REPO):
             hf = ctk.CTkFrame(i, fg_color="transparent")
-            ui.label(hf, f"Version {ui.VERSION}", 14, color=ui.MUTED).pack(side="left")
+            where = " (updates come from the Microsoft Store)" if appx.is_packaged() else ""
+            ui.label(hf, f"Version {ui.VERSION}{where}", 14, color=ui.MUTED).pack(side="left")
             ui.button(hf, "Help & report a problem", lambda: ui.open_url(updates.help_page(GITHUB_REPO)),
                       kind="secondary").pack(side="left", padx=12)
             srow(i, r, "Version", hf)
@@ -1923,7 +1929,7 @@ class App(ctk.CTk):
         n = self._link_timestamps(text, core.video_id_from_result(self._selected_result) if text else "")
         self.view_box.configure(state="disabled")
         state = "normal" if text else "disabled"
-        for b in (self.btn_copy, self.btn_open_res, self.btn_show_res, self.btn_clips):
+        for b in (self.btn_copy, self.btn_open_res, self.btn_show_res, self.btn_clips, self.btn_report):
             b.configure(state=state)
         self.view_hint.configure(text="Click a time to open the stream at that moment." if n else "")
 
@@ -1979,6 +1985,30 @@ class App(ctk.CTk):
                                          "It opens in Excel, Google Sheets or any spreadsheet app. Show it in its "
                                          "folder?"):
             ui.show_in_folder(csv_path)
+
+    def report_result(self):
+        """Report a wrong, offensive or harmful result to the developer: the user's email app or browser opens with
+        the report filled in, for them to check and send. The app itself sends nothing."""
+        path = self._selected_result
+        if not path:
+            return
+        name = os.path.basename(path)
+        args = (name, core.video_id_from_result(path), ui.VERSION, appx.is_packaged())
+        issue = updates.report_issue_url(GITHUB_REPO, *args)
+        options = [("email", "Send an email", "primary")]
+        if issue:
+            options.append(("github", "Open a GitHub issue", "secondary"))
+        options.append(("cancel", "Cancel", "ghost"))
+        choice = self._ask_choice(
+            "Report this result",
+            "Is something in this result wrong, offensive or harmful? Tell the developer: say which line and why.\n\n"
+            "Your email app (or browser) opens with a message saying which stream and app version it's about. "
+            f"Nothing is sent until you send it. You can also write to {updates.SUPPORT_EMAIL}.",
+            options)
+        if choice == "email":
+            ui.open_url(updates.report_mailto(*args))
+        elif choice == "github":
+            ui.open_url(issue)
 
     def copy_result(self):
         text = self.view_box.get("1.0", "end").rstrip("\n")
@@ -2312,7 +2342,7 @@ class App(ctk.CTk):
 
     # ================================================================== update notice
     def _startup_update_check(self):
-        if not updates.repo_ok(GITHUB_REPO) or not self.s.get("check_updates", True):
+        if not updates.checks_enabled(GITHUB_REPO) or not self.s.get("check_updates", True):
             return
         newer = updates.parse_version(self.s.get("update_available"))
         cur = updates.parse_version(ui.VERSION)
@@ -2324,7 +2354,7 @@ class App(ctk.CTk):
             self.check_updates(manual=False)
 
     def check_updates(self, manual: bool = False):
-        if not updates.repo_ok(GITHUB_REPO):
+        if not updates.checks_enabled(GITHUB_REPO):
             return
         if manual:
             self.status_lbl.configure(text="Checking for a new version ...")

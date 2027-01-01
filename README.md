@@ -65,4 +65,4 @@ Please include the version number (bottom of the app's left sidebar), what you w
 - Every download is built by GitHub's servers from the public code, after automated tests pass.
 - With a free Gemini key, Google may use what's sent to improve its products, so don't use a free key on private or members-only streams.
 
-Full details, and how to check the download yourself: [Safety and security](docs/SAFETY.md). For developers: [building and testing](docs/DEVELOPERS.md).
+Full details, and how to check the download yourself: [Safety and security](docs/SAFETY.md). What the app sends where: [Privacy policy](PRIVACY.md). For developers: [building and testing](docs/DEVELOPERS.md).

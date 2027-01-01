@@ -42,7 +42,11 @@ def known_folder(guid: str, fallback: str) -> Path:
 
 
 def app_dir() -> Path:
-    if sys.platform.startswith("win"):
+    import appx
+
+    if appx.roaming_dir() is not None:  # Microsoft Store build: the package's own folder, see appx.py
+        base = str(appx.roaming_dir())
+    elif sys.platform.startswith("win"):
         base = os.environ.get("APPDATA") or str(Path.home() / "AppData" / "Roaming")
     else:
         base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
