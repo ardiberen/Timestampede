@@ -55,6 +55,13 @@ def app_dir() -> Path:
     return p
 
 
+def should_open_setup(s: dict) -> bool:
+    """Open the setup wizard by itself at startup? Only until it's finished or put off with "Finish later": after
+    that the sidebar shows whether the Gemini key is missing, a Gemini run asks for it, and Settings has
+    "Run setup again"."""
+    return not s.get("setup_done") and not s.get("setup_later")
+
+
 def settings_path() -> Path:
     return app_dir() / "settings.json"
 
@@ -75,6 +82,7 @@ def fmt_num(v) -> str:
 
 DEFAULTS = {
     "setup_done": False,  # first-run wizard finished
+    "setup_later": False,  # "Finish later" chosen: the wizard doesn't open by itself again (Settings has it)
     "appearance": "System",  # System / Light / Dark
     "smooth_scroll": True,  # glide when scrolling with the mouse wheel; off = jump in one step
     "api_key": "",  # plain text in memory only; saved to disk encrypted as api_key_enc when possible

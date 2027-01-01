@@ -125,7 +125,7 @@ class App(ctk.CTk):
         self.after(100, self._poll)
         self.bind("<FocusIn>", self._on_focus, add="+")
         self.protocol("WM_DELETE_WINDOW", self._on_close)
-        if not self.s.get("setup_done"):
+        if store.should_open_setup(self.s):
             self.after(600, self.open_wizard)
         self.after(1500, self._startup_update_check)
         self.after(2500, self._startup_unfinished_transcripts)

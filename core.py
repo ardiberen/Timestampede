@@ -726,14 +726,26 @@ def check_writable(folder: str) -> Optional[str]:
         probe.write_text("ok", encoding="utf-8")
         probe.unlink()
         return None
-    except PermissionError:
-        return (f"Windows won't let this app save into \"{folder}\". If Windows Security's 'Controlled folder "
-                "access' is on, it blocks apps it doesn't know from folders like Documents, Desktop and Pictures. "
-                "Either choose a different folder in Settings, or allow the app: Windows Security → Virus & threat "
-                "protection → Manage ransomware protection → Allow an app through Controlled folder access. "
-                "(Or click 'Allow on device' on Windows' pop-up.)")
     except OSError as e:
+        if _looks_blocked(e):
+            return (f"Windows won't let this app save into \"{folder}\". If Windows Security's 'Controlled folder "
+                    "access' is on, it blocks apps it doesn't know from folders like Documents, Desktop and Pictures. "
+                    "Either choose a different folder, or allow the app: Windows Security → Virus & threat "
+                    "protection → Manage ransomware protection → Allow an app through Controlled folder access. "
+                    "(Or click 'Allow on device' on Windows' pop-up, or under Protection history.)")
         return f"Can't save into \"{folder}\": {e}"
+
+
+def _looks_blocked(e: OSError) -> bool:
+    """Access denied, or "not found" while creating something whose parent folder exists: that's how Windows'
+    Controlled folder access refuses an app it doesn't know (a folder can't go missing from under an existing
+    parent otherwise)."""
+    if isinstance(e, PermissionError):
+        return True
+    if isinstance(e, FileNotFoundError) and e.filename:
+        parent = os.path.dirname(os.path.normpath(str(e.filename)))
+        return bool(parent) and os.path.isdir(parent)
+    return False
 
 
 def unique_path(folder: str, stem: str, suffix: str = ".txt") -> Path:

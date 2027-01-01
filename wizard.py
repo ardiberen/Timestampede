@@ -156,9 +156,12 @@ class SetupWizard(ctk.CTkToplevel):
     def _cancel(self):
         if self.only is None and not self.app.s.get("setup_done"):
             if not messagebox.askyesno(
-                    ui.APP_NAME, "Finish setup later?\n\nThe app can't run until your Gemini API key is set. "
-                                 "You can restart setup any time from Settings.", parent=self):
+                    ui.APP_NAME, "Finish setup later?\n\nSetup won't open by itself again. Gemini runs need your "
+                                 "API key (AI chat mode doesn't); the left sidebar shows whether it's set. You can "
+                                 "run setup again any time from Settings.", parent=self):
                 return
+            self.app.s["setup_later"] = True  # remembered, so it doesn't pop up at every start
+            self.app.persist()
         self._close()
 
     def _key(self) -> str:
@@ -359,7 +362,7 @@ class SetupWizard(ctk.CTkToplevel):
         ctk.CTkEntry(row, textvariable=self.app.v_out, height=38, font=ui.font(14)).grid(row=0, column=0, sticky="ew")
         ui.button(row, "Browse...", self._browse_out, kind="secondary", width=110).grid(row=0, column=1, padx=(10, 0))
         self._add(row)
-        self.out_status = self._add(ui.label(self.body, "", 13, wrap=600))
+        self.out_status = self._add(ui.label(self.body, "", 13, wrap=560))
 
     def _browse_out(self):
         d = filedialog.askdirectory(parent=self, title="Choose where to save results",

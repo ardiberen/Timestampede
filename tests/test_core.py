@@ -738,6 +738,30 @@ class WritableFolderTests(unittest.TestCase):
         self.assertIn("Controlled folder access", msg)
         self.assertIn("Stream Timestamps", msg)
 
+    def test_not_found_under_an_existing_folder_is_controlled_folder_access(self):
+        # Controlled folder access refused makedirs with WinError 2 "cannot find the file" (seen on Windows 11)
+        with tempfile.TemporaryDirectory() as d:
+            target = os.path.join(d, "Stream Timestamps")
+            real = os.makedirs
+            os.makedirs = lambda *a, **k: (_ for _ in ()).throw(
+                FileNotFoundError(2, "The system cannot find the file specified", target))
+            try:
+                msg = core.check_writable(target)
+            finally:
+                os.makedirs = real
+            self.assertIn("Controlled folder access", msg)
+
+    def test_not_found_with_a_missing_parent_is_a_plain_error(self):
+        missing = os.path.join(tempfile.gettempdir(), "no-such-parent-xyz", "Stream Timestamps")
+        real = os.makedirs
+        os.makedirs = lambda *a, **k: (_ for _ in ()).throw(FileNotFoundError(2, "not found", missing))
+        try:
+            msg = core.check_writable(missing)
+        finally:
+            os.makedirs = real
+        self.assertIn("Can't save", msg)
+        self.assertNotIn("Controlled folder access", msg)
+
     def test_other_errors(self):
         with tempfile.TemporaryDirectory() as d:
             f = Path(d, "afile")
@@ -2149,6 +2173,28 @@ class HourTypoTests(unittest.TestCase):
         text = pb.render_segments({"find": "x", "detail_on": False, "summary_on": False}, tidy)
         self.assertIn("00:27:43 – James – Length: ~43 minutes", text)
         self.assertLess(text.index("James"), text.index("Katie"))
+
+
+class SetupWizardStartupTests(unittest.TestCase):
+    def test_opens_until_finished_or_put_off(self):
+        self.assertTrue(settings.should_open_setup({}))
+        self.assertFalse(settings.should_open_setup({"setup_done": True}))
+        self.assertFalse(settings.should_open_setup({"setup_later": True}))
+
+    def test_finish_later_survives_a_restart(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "settings.json"
+            s = settings.load(path)
+            self.assertTrue(settings.should_open_setup(s))
+            s["setup_later"] = True
+            settings.save(s, path)
+            self.assertFalse(settings.should_open_setup(settings.load(path)))
+
+    def test_the_wizard_remembers_finish_later(self):
+        src = (Path(__file__).resolve().parents[1] / "wizard.py").read_text(encoding="utf-8")
+        cancel = src[src.index("    def _cancel(self):"):src.index("    def _key(self)")]
+        self.assertIn('self.app.s["setup_later"] = True', cancel)
+        self.assertIn("self.app.persist()", cancel)
 
 
 class OverlapWarningTests(unittest.TestCase):
