@@ -1,4 +1,4 @@
-"""Stream Timestamper - main window (CustomTkinter)."""
+"""Timestampede - main window (CustomTkinter)."""
 from __future__ import annotations
 
 import os
@@ -227,7 +227,7 @@ class App(ctk.CTk):
         else:
             ctk.CTkLabel(brand, text="▶", width=40, height=40, corner_radius=10, fg_color=ui.ACCENT,
                          text_color="#ffffff", font=ui.font(18, "bold")).pack(side="left")
-        ui.label(brand, "Stream\nTimestamper", 16, "bold").pack(side="left", padx=12)
+        ui.label(brand, ui.APP_NAME, 16, "bold").pack(side="left", padx=12)
 
         for i, (key, icon, text) in enumerate(NAV):
             b = ctk.CTkButton(sb, text=f"  {icon}    {text}", anchor="w", height=46, corner_radius=10,
@@ -2357,7 +2357,7 @@ class App(ctk.CTk):
     def _show_update_banner(self, version: str):
         if getattr(self, "_banner_visible", False) and not getattr(self, "_banner_is_update", False):
             return  # don't cover a more important message (e.g. a YouTube block warning)
-        self.show_banner(f"Stream Timestamper {version} is available (you have {ui.VERSION}). Download it from the "
+        self.show_banner(f"{ui.APP_NAME} {version} is available (you have {ui.VERSION}). Download it from the "
                          "project's Releases page, then replace your app folder. Your settings are kept.", "info",
                          "Open download page", lambda: ui.open_url(updates.releases_page(GITHUB_REPO)),
                          is_update=True)
@@ -2565,7 +2565,7 @@ class LogWindow(ctk.CTkToplevel):
 
 
 def selftest(report: str) -> int:
-    """`StreamTimestamper.exe --selftest report.txt`: check the packaged app has everything it needs, without
+    """`Timestampede.exe --selftest report.txt`: check the packaged app has everything it needs, without
     opening a window or contacting anything. Used by the release build on the finished exe."""
     problems = []
     for mod in ("yt_dlp", "yt_dlp_ejs", "google.genai", "customtkinter", "PIL", "certifi", "tzdata"):

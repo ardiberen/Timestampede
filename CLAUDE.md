@@ -24,7 +24,7 @@ release".
 Stop there. Publishing is the owner's step: it starts `.github/workflows/release.yml`, which builds and attaches
 the app. Give the owner the draft's link, or, if no draft could be made, this link with the tag and title filled
 in, and say to paste the release notes file into the description and press **Publish release**:
-`https://github.com/ardiberen/YT-Stream-Timestamper/releases/new?tag=v<version>&target=main&title=v<version>`
+`https://github.com/ardiberen/Timestampede/releases/new?tag=v<version>&target=main&title=v<version>`
 
 ## Commit identity (the owner's standing instruction)
 

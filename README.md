@@ -1,4 +1,6 @@
-# Stream Timestamper
+# Timestampede
+
+*Formerly Stream Timestamper.*
 
 Makes timestamp lists for long YouTube streams, like call-in and debate shows. Paste a stream link and the app reads what was said, uses Google's Gemini AI to find the parts you care about (each caller, guest or topic), and gives you a list ready to paste into a YouTube comment or description:
 
@@ -16,9 +18,9 @@ Free, for Windows. An independent project, not affiliated with YouTube or Google
 
 You don't need a GitHub account for any of this.
 
-1. **Download:** open the [latest release](https://github.com/ardiberen/YT-Stream-Timestamper/releases/latest), scroll down to **Assets**, and click `StreamTimestamper-v…-windows.zip`. The other files there are only for checking the download.
+1. **Download:** open the [latest release](https://github.com/ardiberen/Timestampede/releases/latest), scroll down to **Assets**, and click `Timestampede-v…-windows.zip`. The other files there are only for checking the download.
 2. **Unzip:** right-click the zip → **Extract All…** → **Extract**. Keep the folder somewhere easy to find, like Documents.
-3. **Open:** in that folder, double-click `StreamTimestamper.exe`.
+3. **Open:** in that folder, double-click `Timestampede.exe`.
 
 Because the app is new and free, it isn't "code-signed" (that costs money each year), so Windows may warn you:
 

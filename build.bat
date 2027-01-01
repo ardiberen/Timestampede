@@ -1,5 +1,5 @@
 @echo off
-REM Builds Stream Timestamper into dist\StreamTimestamper\StreamTimestamper.exe
+REM Builds Timestampede into dist\Timestampede\Timestampede.exe
 REM Usage:  build.bat            (folder build - recommended, starts fast, fewer antivirus false alarms)
 REM         build.bat onefile    (single .exe, slower to start)
 setlocal
@@ -41,7 +41,7 @@ python assets\make_version_info.py || exit /b 1
 set MODE=--onedir
 if /i "%1"=="onefile" set MODE=--onefile
 
-pyinstaller --noconfirm --clean --windowed %MODE% --name StreamTimestamper ^
+pyinstaller --noconfirm --clean --windowed %MODE% --name Timestampede ^
   --icon assets\icon.ico ^
   --version-file version_info.txt ^
   --add-data "assets;assets" ^
@@ -60,15 +60,15 @@ pyinstaller --noconfirm --clean --windowed %MODE% --name StreamTimestamper ^
 
 REM make sure the packaged app really has everything (no window opens)
 if /i not "%1"=="onefile" (
-  start /wait "" dist\StreamTimestamper\StreamTimestamper.exe --selftest selftest.txt
+  start /wait "" dist\Timestampede\Timestampede.exe --selftest selftest.txt
   type selftest.txt
   findstr /x "ok" selftest.txt >nul || (echo The built app failed its self-test. & exit /b 1)
 )
 
 echo.
 if /i "%1"=="onefile" (
-  echo Done: dist\StreamTimestamper.exe
+  echo Done: dist\Timestampede.exe
 ) else (
-  echo Done: dist\StreamTimestamper\StreamTimestamper.exe  ^(zip the whole StreamTimestamper folder to share it^)
+  echo Done: dist\Timestampede\Timestampede.exe  ^(zip the whole Timestampede folder to share it^)
 )
 endlocal

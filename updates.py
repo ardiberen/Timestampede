@@ -73,7 +73,7 @@ def fetch_latest_tag(repo: str, timeout: float = 8) -> Optional[str]:
         return None
     req = urllib.request.Request(API_URL.format(repo=repo), headers={
         "Accept": "application/vnd.github+json",
-        "User-Agent": "StreamTimestamper-update-check",
+        "User-Agent": "Timestampede-update-check",
     })
     opener = urllib.request.build_opener(_GitHubOnlyRedirects, net_ssl.https_handler())
     with opener.open(req, timeout=timeout) as r:

@@ -6,8 +6,8 @@ Free code signing provided by [SignPath.io](https://signpath.io), certificate by
 
 ## What gets signed
 
-- Only `StreamTimestamper.exe` from the Windows release zip on this repository's
-  [Releases](https://github.com/ardiberen/YT-Stream-Timestamper/releases) page.
+- Only `Timestampede.exe` from the Windows release zip on this repository's
+  [Releases](https://github.com/ardiberen/Timestampede/releases) page.
 - Only builds made by GitHub Actions ([release.yml](../.github/workflows/release.yml)) from this public repository's
   source code, for a published release. Test builds and builds made on anyone's own PC are never signed.
 - The other files in the app folder are the open-source parts the app is built from (Python, yt-dlp, Deno and
