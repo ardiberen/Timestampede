@@ -77,7 +77,10 @@ jobs:
         shell: pwsh
         run: |
           pip install pip-audit
-          pip-audit -r build-versions.txt --strict
+          # CVE-2026-137940 (Pillow ImageMath divide/modulo crash, no fixed Pillow on PyPI yet): the app never uses
+          # ImageMath and only opens its own bundled icon, so it can't be triggered here. Remove this exception once
+          # Pillow 13.1.0 is out (requirements.txt then picks it up).
+          pip-audit -r build-versions.txt --strict --ignore-vuln CVE-2026-137940
 
       - name: Add the repo name (for the in-app update notice)
         shell: pwsh
@@ -209,3 +212,46 @@ jobs:
             ${{ env.ZIP }}.sha256
             ${{ env.EXE_SHA }}
             build-versions.txt
+
+      # Microsoft Store (MSIX) package, made from the same app folder after everything above, so the GitHub zip
+      # release is unchanged and never waits on it. It isn't attached to the release (an unsigned package can't be
+      # installed from there): it's kept as this run's "microsoft-store-package" artifact, to upload to Partner
+      # Center, which signs it. The Store identity is in .github/scripts/make_msix.py (docs/MICROSOFT-STORE.md).
+      - name: Lay out the Microsoft Store package (MSIX)
+        shell: pwsh
+        run: |
+          python .github/scripts/make_msix.py dist\Timestampede msix-layout msix-pri --app-version $env:VERSION
+          if ($LASTEXITCODE -ne 0) { throw "Couldn't lay out the MSIX package (see above)" }
+
+      - name: Pack the Microsoft Store package (MSIX)
+        shell: pwsh
+        run: |
+          $makeappx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\makeappx.exe" |
+            Sort-Object { [version]$_.Directory.Parent.Name } | Select-Object -Last 1
+          if (-not $makeappx) { throw "The Windows SDK (makeappx.exe) isn't on this runner" }
+          $bin = $makeappx.DirectoryName
+          # resources.pri lets Windows pick the right logo size (and the plain taskbar icon) from Assets
+          & "$bin\makepri.exe" createconfig /cf msix-pri\priconfig.xml /dq en-US /pv 10.0.0 /o
+          if ($LASTEXITCODE -ne 0) { throw "makepri createconfig failed" }
+          # one package, not a bundle: keep every logo size in resources.pri (the config's <packaging> part would
+          # split them into resources.scale-*.pri files, which only resource packages of a bundle can use)
+          $cfgPath = "$PWD\msix-pri\priconfig.xml"
+          $cfg = [xml](Get-Content $cfgPath)
+          if ($cfg.resources.packaging) { [void]$cfg.resources.RemoveChild($cfg.resources.packaging) }
+          $cfg.Save($cfgPath)
+          & "$bin\makepri.exe" new /pr msix-pri /cf msix-pri\priconfig.xml /of msix-layout\resources.pri /o
+          if ($LASTEXITCODE -ne 0) { throw "makepri new failed" }
+          $split = Get-ChildItem msix-layout -Filter "resources.*.pri"
+          if ($split) { throw "makepri split the logos into $($split.Name -join ', ') instead of one resources.pri" }
+          $msix = "Timestampede-$env:MSIX_VERSION-x64.msix"
+          & "$bin\makeappx.exe" pack /d msix-layout /p $msix /o
+          if ($LASTEXITCODE -ne 0) { throw "makeappx pack failed" }
+          "MSIX=$msix" | Out-File -Append -Encoding ascii $env:GITHUB_ENV
+          "Microsoft Store package: $msix ($env:MSIX_IDENTITY_SUMMARY)" | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+
+      - name: Keep the Microsoft Store package
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f  # v6
+        with:
+          name: microsoft-store-package
+          path: ${{ env.MSIX }}
+          if-no-files-found: error

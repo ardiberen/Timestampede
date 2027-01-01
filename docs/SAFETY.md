@@ -13,7 +13,7 @@ A fair question, since this is a free app from someone you don't know yet. You d
   - Hugging Face, only if you use **Transcribe a recording**, once per speech model (it asks first).
 
   Recordings are transcribed on your PC and never uploaded. No telemetry, no ads, no account with me.
-- No installer and no admin rights. It doesn't add itself to Windows startup, change the registry, or keep running after you close it. Its only files are the app folder and `%APPDATA%\StreamTimestamper`.
+- No installer and no admin rights. It doesn't add itself to Windows startup, change the registry, or keep running after you close it. Its only files are the app folder and `%APPDATA%\StreamTimestamper` (the Microsoft Store version keeps that folder inside its package instead). What it sends where: [Privacy policy](../PRIVACY.md).
 - Your Gemini key is encrypted with your Windows login (Windows DPAPI). Copying the settings file to another PC doesn't expose it, and it's removed from logs and error messages.
 - It never updates itself. It only tells you when a new version is out.
 

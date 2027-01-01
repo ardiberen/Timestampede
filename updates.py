@@ -41,6 +41,46 @@ def repo_ok(repo: str) -> bool:
     return bool(REPO_RE.match(repo or ""))
 
 
+def checks_enabled(repo: str) -> bool:
+    """The update notice and check run only in copies from the GitHub Releases page: not in local builds (no repo
+    name) and not in the Microsoft Store build, which the Store keeps up to date itself."""
+    import appx
+
+    return repo_ok(repo) and not appx.is_packaged()
+
+
+SUPPORT_EMAIL = "streamtimestamper.help@protonmail.com"
+
+
+def report_body(result_name: str, video_id: str, version: str, store: bool) -> str:
+    """The text of a "Report this result" message: what the user should write, then which result, stream and app
+    version it's about. No settings, API key or result text: the user adds the lines they mean."""
+    lines = ["What's wrong (which line, and why):", "", "", "---", f"Result: {result_name}"]
+    if video_id:
+        lines.append(f"Stream: https://www.youtube.com/watch?v={video_id}")
+    lines.append(f"Timestampede {version} ({'Microsoft Store' if store else 'GitHub download'})")
+    return "\n".join(lines) + "\n"
+
+
+def report_subject(result_name: str) -> str:
+    return f"Report a result: {result_name}"[:150]
+
+
+def report_mailto(result_name: str, video_id: str, version: str, store: bool) -> str:
+    q = urllib.parse.quote
+    return (f"mailto:{SUPPORT_EMAIL}?subject={q(report_subject(result_name))}"
+            f"&body={q(report_body(result_name, video_id, version, store))}")
+
+
+def report_issue_url(repo: str, result_name: str, video_id: str, version: str, store: bool) -> str:
+    """A new GitHub issue with the report filled in ("" without a valid repo name)."""
+    if not repo_ok(repo):
+        return ""
+    q = urllib.parse.quote
+    return (f"https://github.com/{repo}/issues/new?title={q(report_subject(result_name))}"
+            f"&body={q(report_body(result_name, video_id, version, store))}")
+
+
 def releases_page(repo: str) -> str:
     return f"https://github.com/{repo}/releases/latest"
 

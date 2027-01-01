@@ -670,8 +670,11 @@ ICON_PNG = resource_path(os.path.join("assets", "icon.png"))
 
 
 def set_app_id() -> None:
-    """Group the window under our own taskbar icon on Windows (instead of Python's)."""
-    if sys.platform.startswith("win"):
+    """Group the window under our own taskbar icon on Windows (instead of Python's). Not in the Microsoft Store
+    build: Windows already groups it by its package, and an ID of our own would split it from its Start entry."""
+    import appx
+
+    if sys.platform.startswith("win") and not appx.is_packaged():
         try:
             import ctypes
 
