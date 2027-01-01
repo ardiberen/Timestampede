@@ -233,8 +233,16 @@ jobs:
           # resources.pri lets Windows pick the right logo size (and the plain taskbar icon) from Assets
           & "$bin\makepri.exe" createconfig /cf msix-pri\priconfig.xml /dq en-US /pv 10.0.0 /o
           if ($LASTEXITCODE -ne 0) { throw "makepri createconfig failed" }
+          # one package, not a bundle: keep every logo size in resources.pri (the config's <packaging> part would
+          # split them into resources.scale-*.pri files, which only resource packages of a bundle can use)
+          $cfgPath = "$PWD\msix-pri\priconfig.xml"
+          $cfg = [xml](Get-Content $cfgPath)
+          if ($cfg.resources.packaging) { [void]$cfg.resources.RemoveChild($cfg.resources.packaging) }
+          $cfg.Save($cfgPath)
           & "$bin\makepri.exe" new /pr msix-pri /cf msix-pri\priconfig.xml /of msix-layout\resources.pri /o
           if ($LASTEXITCODE -ne 0) { throw "makepri new failed" }
+          $split = Get-ChildItem msix-layout -Filter "resources.*.pri"
+          if ($split) { throw "makepri split the logos into $($split.Name -join ', ') instead of one resources.pri" }
           $msix = "Timestampede-$env:MSIX_VERSION-x64.msix"
           & "$bin\makeappx.exe" pack /d msix-layout /p $msix /o
           if ($LASTEXITCODE -ne 0) { throw "makeappx pack failed" }
