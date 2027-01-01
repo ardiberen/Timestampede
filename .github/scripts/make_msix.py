@@ -18,6 +18,8 @@ from xml.sax.saxutils import quoteattr
 
 ROOT = Path(__file__).resolve().parents[2]
 ICON = ROOT / "assets" / "icon.png"
+ICON_SMALL = ROOT / "assets" / "icon-small.png"  # the simpler drawing, for 32 px and below
+SMALL_MAX = 32
 EXE = "Timestampede.exe"
 DISPLAY_NAME = "Timestampede"
 DESCRIPTION = "Makes timestamp lists for long YouTube streams, like call-in and debate shows."
@@ -123,6 +125,7 @@ def make_logos(out: Path) -> list[str]:
 
     out.mkdir(parents=True, exist_ok=True)
     icon = Image.open(ICON).convert("RGBA")
+    small_icon = Image.open(ICON_SMALL).convert("RGBA")
     names = []
 
     def save(img, name):
@@ -134,9 +137,10 @@ def make_logos(out: Path) -> list[str]:
         for s in scales:
             save(_tile(icon, round(w * s / 100), round(h * s / 100), share), f"{logo}.scale-{s}.png")
     for size in TARGET_SIZES:
-        save(_tile(icon, size, size, LOGOS["Square44x44Logo"][2]), f"Square44x44Logo.targetsize-{size}.png")
+        src = small_icon if size <= SMALL_MAX else icon
+        save(_tile(src, size, size, LOGOS["Square44x44Logo"][2]), f"Square44x44Logo.targetsize-{size}.png")
         for alt in ("unplated", "lightunplated"):
-            save(_tile(icon, size, size, 1.0), f"Square44x44Logo.targetsize-{size}_altform-{alt}.png")
+            save(_tile(src, size, size, 1.0), f"Square44x44Logo.targetsize-{size}_altform-{alt}.png")
     return names
 
 

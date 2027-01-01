@@ -26,7 +26,7 @@ build.bat
 
 Install Deno once; `build.bat` bundles `deno.exe` into the app. The output is `dist\Timestampede\Timestampede.exe`; zip that whole folder to share it. The `build\` folder is PyInstaller scratch space.
 
-To change the icon, run `python assets\make_icon.py your-image.png`.
+The icon is drawn by `assets\make_icon.py` (colors and shapes are at the top of the file): run `python assets\make_icon.py` to rebuild `icon.png`, `icon-small.png` (the simpler drawing for 32 px and below) and `icon.ico`. The Store logos are made from those during the build.
 
 ## Releases
 
